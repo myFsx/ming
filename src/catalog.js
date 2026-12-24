@@ -4,7 +4,9 @@ import seed from './seed.json'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-export const demo = import.meta.env.DEV && !url && !key
+const previewPage = /^\/admin(\/|$)/.test(location.pathname) ||
+  new URLSearchParams(location.search).get('preview') === 'catalog'
+export const demo = !url && !key && (import.meta.env.DEV || previewPage)
 export const cloud = !!(url && key)
 export const categories = ref([]),
   products = ref([]),

@@ -171,7 +171,7 @@ function openPanel(product = null, contact = false) {
   </main>
   <footer id="about">
     <div class="wrap section">
-      <h2>About MingLink</h2>
+      <h2>About Mingxin Electronic Technology Co., Ltd.</h2>
       <p>
         Based in China, we help international buyers source AMASS power
         connectors. Call us with your part numbers, quantities and delivery

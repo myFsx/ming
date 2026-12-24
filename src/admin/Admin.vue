@@ -141,7 +141,9 @@ async function enter(login = false) {
   await load(true)
   user.value = data.session.user.email
 }
+const publicDemo = demo && import.meta.env.PROD
 onMounted(() => {
+  if (publicDemo) return run(() => enter())
   if (cloud)
     run(async () => {
       const api = await db()
@@ -209,7 +211,7 @@ function done(msg) {
 <template>
   <div v-if="!user" class="gate">
     <form class="panel" @submit.prevent="run(() => enter(true))">
-      <div class="brand"><img src="/favicon.svg" />Ming<b>Link</b></div>
+      <div class="brand"><img src="/favicon.svg" />Ming<b>xin</b></div>
       <h1>运营管理后台</h1>
       <template v-if="cloud">
         <label
@@ -239,7 +241,7 @@ function done(msg) {
   </div>
   <div v-else class="shell">
     <aside>
-      <div class="brand"><img src="/favicon.svg" />Ming<b>Link</b></div>
+      <div class="brand"><img src="/favicon.svg" />Ming<b>xin</b></div>
       <small>运营管理</small>
       <button
         v-for="[name, icon] in [
@@ -265,8 +267,8 @@ function done(msg) {
     </aside>
     <main>
       <header>
-        <PanelLeft />运营后台 <ChevronRight /> {{ section }}
-        <a href="/" target="_blank" rel="noopener"><ExternalLink />查看网站</a
+        <PanelLeft />{{ demo ? '演示后台' : '运营后台' }} <ChevronRight /> {{ section }}
+        <a :href="publicDemo ? '/?preview=catalog' : '/'" target="_blank" rel="noopener"><ExternalLink />查看网站</a
         ><button
           title="退出"
           @click="

@@ -83,7 +83,7 @@ onUnmounted(() => {
 <template>
   <header ref="header" @keydown.esc="menu = false">
     <div class="wrap bar">
-      <a class="brand" href="#home" @click="selectTab($event, 'home')"><img src="/favicon.svg" alt="">Ming<span>Link</span></a>
+      <a class="brand" href="#home" @click="selectTab($event, 'home')"><img src="/favicon.svg" alt="">Ming<span>xin</span></a>
       <nav ref="navigation" id="navigation" aria-label="Main" :class="{ expanded: menu }" @click="menu = false">
         <a v-for="[id, label] in tabs" :key="id" :href="'#' + id"
            @click="selectTab($event, id)"
