@@ -9,6 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@lucide/vue": "^1.96.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "idb-keyval": "^6.3.0",
     "vue": "^3.5.48"
   },
   "devDependencies": {

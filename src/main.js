@@ -1,5 +1,13 @@
 import { createApp } from 'vue'
-import './style.css'
-import App from './App.vue'
 
-createApp(App).mount('#app')
+async function start() {
+  if (/^\/admin(\/|$)/.test(location.pathname)) {
+    document.documentElement.lang = 'zh-CN'
+    document.title = '商品管理 · MingLink'
+    createApp((await import('./admin/Admin.vue')).default).mount('#app')
+  } else {
+    await import('./style.css')
+    createApp((await import('./App.vue')).default).mount('#app')
+  }
+}
+start()

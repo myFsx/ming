@@ -1,0 +1,121 @@
+{
+  "categories": [
+    {
+      "id": "00000000-0000-4000-8000-000000000000",
+      "name": "XT Series",
+      "rank": 0
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "AS Series",
+      "rank": 1
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "AM Series",
+      "rank": 2
+    }
+  ],
+  "products": [
+    {
+      "id": "10000000-0000-4000-8000-000000000000",
+      "model": "XT60L-F.G.Y",
+      "category_id": "00000000-0000-4000-8000-000000000000",
+      "name": "Female Power Connector",
+      "brand": "AMASS",
+      "description": "",
+      "specs": [
+        [
+          "Housing color",
+          "Yellow"
+        ]
+      ],
+      "images": [
+        "/images/p1.jpg"
+      ],
+      "pdf": "",
+      "status": "published",
+      "rank": 0
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "model": "AS120-M.G.Y",
+      "category_id": "00000000-0000-4000-8000-000000000001",
+      "name": "Male Power Connector (2+4)",
+      "brand": "AMASS",
+      "description": "",
+      "specs": [
+        [
+          "Housing color",
+          "Yellow"
+        ]
+      ],
+      "images": [
+        "/images/p3.png"
+      ],
+      "pdf": "",
+      "status": "published",
+      "rank": 1
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "model": "XT150-M.G.R",
+      "category_id": "00000000-0000-4000-8000-000000000000",
+      "name": "Male Power Connector",
+      "brand": "AMASS",
+      "description": "",
+      "specs": [
+        [
+          "Housing color",
+          "Red"
+        ]
+      ],
+      "images": [
+        "/images/p2.jpg"
+      ],
+      "pdf": "",
+      "status": "published",
+      "rank": 2
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "model": "AM-1015E-M",
+      "category_id": "00000000-0000-4000-8000-000000000002",
+      "name": "Male Power Connector",
+      "brand": "AMASS",
+      "description": "",
+      "specs": [
+        [
+          "Housing color",
+          "Red"
+        ]
+      ],
+      "images": [
+        "/images/p4.png"
+      ],
+      "pdf": "",
+      "status": "published",
+      "rank": 3
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "model": "XT90PB-F.G.Y",
+      "category_id": "00000000-0000-4000-8000-000000000000",
+      "name": "Female Power Connector",
+      "brand": "AMASS",
+      "description": "",
+      "specs": [
+        [
+          "Housing color",
+          "Yellow"
+        ]
+      ],
+      "images": [
+        "/images/p5.png"
+      ],
+      "pdf": "",
+      "status": "published",
+      "rank": 4
+    }
+  ]
+}
