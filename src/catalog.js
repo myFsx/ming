@@ -4,7 +4,8 @@ import seed from './seed.json'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-const previewPage = /^\/admin(\/|$)/.test(location.pathname) ||
+const previewPage =
+  /^\/admin(\/|$)/.test(location.pathname) ||
   new URLSearchParams(location.search).get('preview') === 'catalog'
 export const demo = !url && !key && (import.meta.env.DEV || previewPage)
 export const cloud = !!(url && key)
@@ -68,12 +69,10 @@ export async function load(admin = false) {
   }
   links.value = next
   categories.value = [...data.categories].sort(byRank)
-  products.value = rows
-    .sort(byRank)
-    .map((p) => ({
-      ...p,
-      series: data.categories.find((c) => c.id === p.category_id)?.name,
-    }))
+  products.value = rows.sort(byRank).map((p) => ({
+    ...p,
+    series: data.categories.find((c) => c.id === p.category_id)?.name,
+  }))
   ready.value = true
 }
 export async function save(table, record, remove = false) {
@@ -126,4 +125,100 @@ export async function cleanup(paths) {
   if (!files.length) return
   if (demo) await Promise.all(files.map((path) => del(path)))
   else check(await (await db()).storage.from('catalog').remove(files))
+}
+
+// Only attach a missing datasheet. Never overwrite concurrent product edits.
+export async function importSheet(product, draft, file, image) {
+  let path
+  const uploaded = []
+  try {
+    path = await upload(file)
+    uploaded.push(path)
+    if (!product && image) {
+      const photo = await upload(image)
+      uploaded.push(photo)
+      draft.images = [photo]
+    }
+  } catch (e) {
+    await cleanup(uploaded).catch(() => {})
+    throw e
+  }
+  const conflict = '商品已变更或已有规格书，请刷新后检查'
+  try {
+    if (demo) {
+      if (!product) return await save('products', { ...draft, pdf: path })
+      await update(storageKey, (data = structuredClone(seed)) => {
+        const row = data.products.find((p) => p.id === product.id)
+        if (
+          !row ||
+          row.pdf ||
+          row.model !== product.model ||
+          row.status !== product.status
+        )
+          throw Error(conflict)
+        row.pdf = path
+        return data
+      })
+    } else {
+      const table = (await db()).from('products')
+      const query = product
+        ? table
+            .update({ pdf: path })
+            .eq('id', product.id)
+            .eq('model', product.model)
+            .eq('status', product.status)
+            .eq('pdf', '')
+        : table.insert({ ...draft, pdf: path })
+      if (!check(await query.select('id').maybeSingle())) throw Error(conflict)
+    }
+  } catch (error) {
+    // Leave ambiguous network failures for reconciliation, in case the write committed.
+    if (demo || error.code || error.message === conflict)
+      await cleanup(uploaded).catch(() => {})
+    throw error
+  }
+}
+
+// Change only the publication state, provided the reviewed fields still match.
+export async function publishDraft(p) {
+  const changed = Error('草稿已变更，请重新审核')
+  if (p.status !== 'draft' || !p.images.length) throw changed
+  const fields = [
+    'model',
+    'category_id',
+    'name',
+    'brand',
+    'description',
+    'pdf',
+    'images',
+    'specs',
+    'status',
+  ]
+  if (demo) {
+    await update(storageKey, (data) => {
+      const row = data.products.find((r) => r.id === p.id)
+      if (
+        !row ||
+        fields.some((k) => JSON.stringify(row[k]) !== JSON.stringify(p[k]))
+      )
+        throw changed
+      row.status = 'published'
+      return data
+    })
+  } else {
+    let query = (await db())
+      .from('products')
+      .update({ status: 'published' })
+      .eq('id', p.id)
+    for (const k of fields) {
+      const value =
+        k === 'specs'
+          ? JSON.stringify(p[k])
+          : k === 'images'
+            ? '{' + p.images.join(',') + '}'
+            : p[k]
+      query = query.eq(k, value)
+    }
+    if (!check(await query.select('id').maybeSingle())) throw changed
+  }
 }

@@ -589,3 +589,10 @@ textarea {
   header > button { padding-left: 7px; gap: 4px }
   header > a { gap: 4px }
 }
+.batch-open { margin-left: auto; margin-right: 8px; border: 1px solid #b6cef9; border-radius: 7px; padding: 0 14px; height: 39px; background: white; white-space: nowrap }
+@media(max-width:740px) {
+  .content > .spread { flex-wrap: wrap }
+  .content > .spread > div { width: 100% }
+  .batch-open { margin-left: 0 }
+}
+.batch-open.review{margin-left:0}

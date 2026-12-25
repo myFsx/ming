@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { defineAsyncComponent, computed, ref, onMounted } from 'vue'
 import {
   Package,
   Layers,
@@ -34,6 +34,10 @@ import './admin.css'
 
 const passwordChanged = sessionStorage.getItem('passwordChanged') === 'yes'
 sessionStorage.removeItem('passwordChanged')
+const BatchImport = defineAsyncComponent(() => import('./BatchImport.vue'))
+const importing = ref(false)
+const reviewing = ref(false)
+const ReviewDrafts=defineAsyncComponent(()=>import('./ReviewDrafts.vue'))
 const user = ref(''),
   email = ref(''),
   password = ref(''),
@@ -303,6 +307,8 @@ function done(msg) {
               }}
             </p>
           </div>
+          <button v-if="section === '商品管理'" class="batch-open" :disabled="busy" @click="importing=true"><FileText/>批量导入规格书</button>
+          <button v-if="section==='商品管理'" class="batch-open review" :disabled="busy" @click="reviewing=true">审核草稿</button>
           <button
             class="primary"
             @click="section === '商品管理' ? edit() : editGroup()"
@@ -478,6 +484,8 @@ function done(msg) {
         </footer>
       </form>
     </dialog>
+    <ReviewDrafts v-if="reviewing" @close="reviewing=false;reset()" />
+    <BatchImport v-if="importing" @close="importing=false" @changed="run(reload)" />
     <Editor
       v-if="editing"
       :product="editing"
