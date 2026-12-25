@@ -584,3 +584,8 @@ textarea {
     padding: 0 10px;
   }
 }
+@media (max-width: 540px) {
+  header { flex-wrap: wrap; height: auto; padding-block: 12px }
+  header > button { padding-left: 7px; gap: 4px }
+  header > a { gap: 4px }
+}

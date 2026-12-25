@@ -28,9 +28,12 @@ import {
   save,
   cleanup,
 } from '../catalog'
+import PasswordDialog from './PasswordDialog.vue'
 import Editor from './Editor.vue'
 import './admin.css'
 
+const passwordChanged = sessionStorage.getItem('passwordChanged') === 'yes'
+sessionStorage.removeItem('passwordChanged')
 const user = ref(''),
   email = ref(''),
   password = ref(''),
@@ -213,6 +216,7 @@ function done(msg) {
     <form class="panel" @submit.prevent="run(() => enter(true))">
       <div class="brand"><img src="/favicon.svg" />Ming<b>xin</b></div>
       <h1>运营管理后台</h1>
+      <p v-if="passwordChanged" role="status" style="color:#07805e">密码已修改，请使用新密码登录。</p>
       <template v-if="cloud">
         <label
           >工作邮箱<input
@@ -268,8 +272,9 @@ function done(msg) {
     <main>
       <header>
         <PanelLeft />{{ demo ? '演示后台' : '运营后台' }} <ChevronRight /> {{ section }}
-        <a :href="publicDemo ? '/?preview=catalog' : '/'" target="_blank" rel="noopener"><ExternalLink />查看网站</a
-        ><button
+        <a :href="publicDemo ? '/?preview=catalog' : '/'" target="_blank" rel="noopener"><ExternalLink />查看网站</a>
+        <PasswordDialog v-if="cloud" :email="user" />
+        <button
           title="退出"
           @click="
             demo
