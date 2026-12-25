@@ -596,3 +596,16 @@ textarea {
   .batch-open { margin-left: 0 }
 }
 .batch-open.review{margin-left:0}
+.bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 0 20px 16px;
+  font-size: 13px;
+}
+.bulk-bar .primary { margin-left: auto; height: 35px }
+.pick { width: 38px; padding-right: 0 }
+.pick input { width: 16px; height: 16px; margin: 0; vertical-align: middle; accent-color: var(--blue); cursor: pointer }
+.pick input:disabled { cursor: not-allowed }
+tr.picked { background: #edf5ff }

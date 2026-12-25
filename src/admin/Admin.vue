@@ -1,5 +1,5 @@
 <script setup>
-import { defineAsyncComponent, computed, ref, onMounted } from 'vue'
+import { defineAsyncComponent, computed, ref, onMounted, watch } from 'vue'
 import {
   Package,
   Layers,
@@ -27,6 +27,7 @@ import {
   asset,
   save,
   cleanup,
+  publishDraft,
 } from '../catalog'
 import PasswordDialog from './PasswordDialog.vue'
 import Editor from './Editor.vue'
@@ -90,6 +91,47 @@ const pages = computed(() => Math.max(1, Math.ceil(results.value.length / 10)))
 const rows = computed(() =>
   results.value.slice((page.value - 1) * 10, page.value * 10),
 )
+const checked = ref(new Set())
+const publishing = ref('')
+function eligible(p) {
+  return ['draft', 'offline'].includes(p.status) && p.images.length && p.name && p.brand
+}
+const available = computed(() => results.value.filter(eligible))
+const current = computed(() => rows.value.filter(eligible))
+const pageCount = computed(() => current.value.filter(p => checked.value.has(p.id)).length)
+function togglePage(event) {
+  for (const p of current.value) {
+    if (event.target.checked) checked.value.add(p.id)
+    else checked.value.delete(p.id)
+  }
+}
+watch([section, term, category, status, products], () => checked.value.clear())
+async function publishChecked() {
+  const list = available.value.filter(p => checked.value.has(p.id))
+  if (!list.length || busy.value) return
+  const offline = list.filter(p => p.status === 'offline').length
+  if (!confirm('已核对所选 ' + list.length + ' 款商品（含 ' + offline + ' 款已下架商品），确认公开商品、图片和规格书？')) return
+  await run(async () => {
+    const failed = []
+    try {
+      for (const [i, p] of list.entries()) {
+        publishing.value = '上架中 ' + (i + 1) + ' / ' + list.length
+        try {
+          await publishDraft(p)
+          checked.value.delete(p.id)
+        } catch (e) {
+          failed.push(p.model + '（' + message(e) + '）')
+        }
+      }
+      await reload()
+      const summary = '成功上架 ' + (list.length - failed.length) + ' 款'
+      if (failed.length) error.value = summary + '，未能上架：' + failed.join('、')
+      else toast(summary)
+    } finally {
+      publishing.value = ''
+    }
+  })
+}
 let timer
 function toast(msg) {
   notice.value = msg
@@ -97,6 +139,7 @@ function toast(msg) {
   timer = setTimeout(() => (notice.value = ''), 3000)
 }
 function reset() {
+  checked.value.clear()
   term.value = status.value = category.value = ''
   page.value = 1
 }
@@ -352,10 +395,24 @@ function done(msg) {
               </select>
               <button @click="reset">重置</button>
             </div>
+            <div class="bulk-bar">
+              <span>已选 {{ checked.size }} 款</span>
+              <button :disabled="busy || !available.length || checked.size === available.length"
+                @click="checked = new Set(available.map(p => p.id))">全选筛选结果（{{ available.length }}）</button>
+              <button :disabled="busy || !checked.size" @click="checked.clear()">清空选择</button>
+              <button class="primary" :disabled="busy || !checked.size" @click="publishChecked">
+                {{ publishing || '批量上架' }}
+              </button>
+            </div>
             <div class="scroll">
               <table>
                 <thead>
                   <tr>
+                    <th class="pick">
+                      <input type="checkbox" aria-label="全选本页可上架商品" title="全选本页可上架商品"
+                        :disabled="busy || !current.length" :checked="current.length > 0 && pageCount === current.length"
+                        :indeterminate="pageCount > 0 && pageCount < current.length" @change="togglePage" />
+                    </th>
                     <th>商品信息</th>
                     <th>分类</th>
                     <th>规格书</th>
@@ -365,7 +422,12 @@ function done(msg) {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="p in rows" :key="p.id">
+                  <tr v-for="p in rows" :key="p.id" :class="{ picked: checked.has(p.id) }">
+                    <td class="pick">
+                      <input type="checkbox" v-model="checked" :value="p.id" :aria-label="'选择 '+p.model"
+                        :disabled="busy || !eligible(p)"
+                        :title="p.status === 'published' ? '已上架' : eligible(p) ? '选择商品' : '请先补齐主图和基本信息'" />
+                    </td>
                     <td>
                       <button class="product" @click="edit(p)">
                         <img

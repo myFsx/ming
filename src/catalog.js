@@ -181,8 +181,8 @@ export async function importSheet(product, draft, file, image) {
 
 // Change only the publication state, provided the reviewed fields still match.
 export async function publishDraft(p) {
-  const changed = Error('草稿已变更，请重新审核')
-  if (p.status !== 'draft' || !p.images.length) throw changed
+  const changed = Error('商品已变更，请重新审核')
+  if (!['draft', 'offline'].includes(p.status) || !p.images.length) throw changed
   const fields = [
     'model',
     'category_id',
